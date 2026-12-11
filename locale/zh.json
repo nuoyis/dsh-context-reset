@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "上下文重置",
-    "description": "让模型把这一轮的结论写成交接简报存进 AGENTS.md，然后把整段对话换成这份简报；不调用模型，token 直接回到起点。",
-    "detail": "长时间跑的项目里，历史会一直膨胀。这个插件提供 `context_save` 工具与 `/handoff` 命令：模型把「目标 / 已完成 / 待办 / 关键文件与决定」写成简报，插件把它写进 `<项目>/AGENTS.md` 的托管块和 `.dsh/context/state.md`，然后把当前会话表面（surface）里除系统提示之外的全部内容替换成一条简短的交接消息。替换只写会话日志，不调用任何模型，所以这一步本身不花 token。"
+    "description": "交接单 + 早压缩 + 配额看门狗 + 无模型重置：模型把这一轮写成交接简报，插件就把整段历史换成它，token 回到起点，要求还留着。",
+    "detail": "一个插件管完长会话的四件事。1) 交接单：每个工作区一份 `.dsh-handoff/CONTEXT.md`，记录目标、要求/决定、每轮进展与压缩点，作为系统提示最后一节注入。2) 早压缩：轮次结束时按 tokenMeter 实测值判断，超过 `compactAtTokens` 就调 compaction 服务主动压。3) 配额看门狗：读 dsh-providers-hub 的余额快照，按渠道剩余额度分级提醒 / 压缩 / 硬限制。4) 重置：`context_slim(action=\"save\", text=…)` 写入交接简报（同时写进项目 AGENTS.md 的托管块），本轮结束、agent 空闲时把会话表面里除系统提示之外的历史整段替换成这份简报。替换只写 `compaction/prune` 与一条 `user/message`（surfaceOp replace），不调用任何模型，所以重置本身不花 token。"
   }
 }

@@ -1,9 +1,36 @@
 # dsh-context-reset bundle patch: mount the host-plane plugin row.
 # Author: nuoyis. Package: @nuoyis/dsh-context-reset (`nuoyis/dsh-context-reset`).
 #
-# One entry only. The plugin registers a tool (`context_save`), a command
-# (`/handoff`) and listens to `agent/status`; nothing else in the profile is
-# reconfigured. Removing the bundle removes all three.
+# One entry only. The plugin registers a tool (`context_slim`), a command
+# (`/handoff`), and per-agent handoff/compaction/reset hooks; nothing else in the
+# profile is reconfigured. Removing the bundle removes all of them.
 - insert:
     - id: context-reset
       name: '@nuoyis/dsh-context-reset'
+      config:
+        # 交接单：每个工作区一份，注入系统提示
+        handoffFile: .dsh-handoff/CONTEXT.md
+        briefMaxChars: 1800
+        entryMaxChars: 260
+        keepEntries: 60
+        # 早压缩：按 tokenMeter 实测值
+        compactAtTokens: 180000
+        compactCooldownMs: 90000
+        # 分块压缩（/force-compact）的默认单轮预算与目标
+        forceBudget: 520000
+        forceTarget: 700000
+        # 重置：保存交接简报后是否在本轮结束整段替换上下文
+        resetOnSave: true
+        resetBriefMaxChars: 6000
+        agentsFile: AGENTS.md
+        writeAgentsFile: true
+        # 配额看门狗：读 dsh-providers-hub 的余额快照
+        quotaEnabled: true
+        quotaProvider: codearts
+        quotaUnit: auto
+        quotaRemainingFloor: 0
+        quotaWarnPercent: 60
+        quotaCompactPercent: 80
+        quotaThrottlePercent: 90
+        tool: true
+        enabled: true

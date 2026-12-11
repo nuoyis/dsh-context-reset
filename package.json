@@ -1,8 +1,8 @@
 {
   "name": "@nuoyis/dsh-context-reset",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "type": "module",
-  "description": "Context reset for DeepSeek Harness: the model writes a handoff brief to AGENTS.md, then the conversation surface is replaced by that brief without calling a model, so long sessions stop burning the context window.",
+  "description": "All-in-one context management for DeepSeek Harness: per-workspace handoff brief, early + chunked (force) compaction, provider-quota watchdog (reads dsh-providers-hub balances), and a model-free surface reset that swaps history for the brief.",
   "author": "nuoyis",
   "license": "MIT",
   "repository": {
