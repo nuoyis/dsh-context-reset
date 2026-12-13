@@ -1,10 +1,10 @@
 # 推 v* tag 触发；用 npm Trusted Publishing（OIDC），不存 NPM_TOKEN。
-# 首次使用前：npmjs.com -> 包 -> Settings -> Trusted Publisher：
-#   owner: nuoyis, repository: dsh-context-reset, workflow: publish.yml
+# Trusted Publishing 需要 npm >= 11.5.1：Node 22 自带的 npm 10 会在 PUT 时返回 E404。
 name: publish
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write
@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Ensure npm supports Trusted Publishing
+        run: npm install -g npm@latest
       - name: Publish
         run: npm publish --provenance --access public
