@@ -1,5 +1,20 @@
 # 发布指南 · @nuoyis/dsh-context-reset
 
+## 2026-12-14 · Trusted Publishing E404 修复（已解决）
+
+GitHub Actions `publish` 在 OIDC 签名成功后仍返回：
+
+```
+npm error code E404
+npm error 404 Not Found - PUT https://registry.npmjs.org/@nuoyis%2fdsh-context-reset - Not found
+```
+
+根因不是 Trusted Publisher 配置，而是 **Node 22 自带的 npm 10 不支持 Trusted Publishing**（需要 npm >= 11.5.1）。旧 npm 会先签 provenance，再以无凭据的 PUT 请求发布，npm 对无权限的 scope 包返回 404（误导性错误）。
+
+修复 `.github/workflows/publish.yml`：`node-version: 24` + 发布前 `npm install -g npm@latest`。已推送 commit `ee5c7e1` 并手动触发 workflow `49180945223`，发布成功；npm `@nuoyis/dsh-context-reset@0.4.0` 已于 2026-12-14（UTC 2026-12-13 23:50）成为 latest。
+
+---
+
 包名已按你的要求定成作用域形式：**npm 上叫 `@nuoyis/dsh-context-reset`，仓库/署名写作 `nuoyis/dsh-context-reset`**。
 已核对：`https://registry.npmjs.org/@nuoyis%2Fdsh-context-reset` 返回 404，名字目前是空的。
 
